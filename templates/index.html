@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>debug-agent 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --blue: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", sans-serif;
+    padding: 40px 24px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .panel h2 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 0 0 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-row { display: flex; gap: 28px; flex-wrap: wrap; }
+  .stat { }
+  .stat .num { font-family: "JetBrains Mono", monospace; font-size: 26px; font-weight: 600; }
+  .stat .label { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .stat .num.green { color: var(--green); }
+  .run-list { display: flex; flex-direction: column; gap: 10px; }
+  .run-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+  .run-item:hover { border-color: var(--blue); }
+  .run-id { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); }
+  .badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .badge.pass { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge.fail { background: rgba(248,81,73,0.15); color: var(--red); }
+  .iter-tag { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); margin-left: 10px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 20px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>debug-agent</h1>
+  <div class="sub">Claude tool-use 기반 자동 디버깅 에이전트 — 실행 트레이스 대시보드</div>
+
+  {% if benchmark %}
+  <div class="panel">
+    <h2>벤치마크 결과</h2>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="num green">{{ benchmark.success_rate_pct }}%</div>
+        <div class="label">성공률 ({{ benchmark.n_trials }}회 중)</div>
+      </div>
+      <div class="stat">
+        <div class="num">{{ benchmark.avg_iterations }}</div>
+        <div class="label">평균 반복 횟수</div>
+      </div>
+      <div class="stat">
+        <div class="num">{{ benchmark.min_iterations }}–{{ benchmark.max_iterations }}</div>
+        <div class="label">최소–최대 반복</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="panel">
+    <h2>실행 기록 ({{ runs|length }}건)</h2>
+    {% if runs %}
+    <div class="run-list">
+      {% for run in runs %}
+      <a class="run-item" href="/runs/{{ run.id }}">
+        <span class="run-id">{{ run.id }}</span>
+        <span>
+          <span class="badge {{ 'pass' if run.success else 'fail' }}">{{ 'PASS' if run.success else 'FAIL' }}</span>
+          <span class="iter-tag">{{ run.iterations }}회 반복</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">아직 실행 기록이 없어요. `python run_demo.py` 를 먼저 돌려보세요.</div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>

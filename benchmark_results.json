@@ -1,0 +1,34 @@
+{
+  "n_trials": 5,
+  "success_rate_pct": 100.0,
+  "avg_iterations": 5,
+  "min_iterations": 5,
+  "max_iterations": 5,
+  "results": [
+    {
+      "trial": 1,
+      "success": true,
+      "iterations": 5
+    },
+    {
+      "trial": 2,
+      "success": true,
+      "iterations": 5
+    },
+    {
+      "trial": 3,
+      "success": true,
+      "iterations": 5
+    },
+    {
+      "trial": 4,
+      "success": true,
+      "iterations": 5
+    },
+    {
+      "trial": 5,
+      "success": true,
+      "iterations": 5
+    }
+  ]
+}

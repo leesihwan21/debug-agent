@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>{{ run_id }} — debug-agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --amber: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", sans-serif;
+    padding: 40px 24px 80px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  a.back { color: var(--blue); text-decoration: none; font-size: 13px; }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 28px;
+  }
+  .header h1 { font-size: 18px; font-family: "JetBrains Mono", monospace; margin: 0; }
+  .badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .badge.pass { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge.fail { background: rgba(248,81,73,0.15); color: var(--red); }
+  .iter-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+  .iter-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .assistant-text {
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+  }
+  .tool-call {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    color: var(--blue);
+    overflow-x: auto;
+  }
+  .tool-result {
+    margin-top: 6px;
+    margin-bottom: 8px;
+  }
+  .tool-result-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  details pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: "JetBrains Mono", monospace;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    color: var(--muted);
+  }
+  .final-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-top: 24px;
+  }
+  .final-panel h2 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .final-panel pre {
+    white-space: pre-wrap;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">&larr; 목록으로</a>
+  <div class="header">
+    <h1>{{ run_id }}</h1>
+    <span class="badge {{ 'pass' if success else 'fail' }}">{{ 'PASS' if success else 'FAIL' }}</span>
+    <span style="color: var(--muted); font-size: 13px;">{{ total_iterations }}회 반복</span>
+  </div>
+
+  {% for iter in iterations %}
+  <div class="iter-card">
+    <div class="iter-num">iteration {{ iter.iteration }}</div>
+    {% if iter.assistant_text %}
+    <div class="assistant-text">{{ iter.assistant_text }}</div>
+    {% endif %}
+    {% for call in iter.tool_calls %}
+    <div class="tool-call">tool_use: {{ call.name }}({{ call.input_json }})</div>
+    {% endfor %}
+    {% for tr in iter.tool_results %}
+    <div class="tool-result">
+      <div class="tool-result-head">
+        &larr; {{ tr.tool_name }}
+        {% if tr.tool_name == 'run_tests' %}
+        <span class="badge {{ 'pass' if tr.result.passed else 'fail' }}">{{ 'PASS' if tr.result.passed else 'FAIL' }}</span>
+        {% endif %}
+      </div>
+      <details>
+        <summary>결과 펼치기</summary>
+        <pre>{{ tr.result_json }}</pre>
+      </details>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  {% if final_message %}
+  <div class="final-panel">
+    <h2>최종 요약</h2>
+    <pre>{{ final_message }}</pre>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>
